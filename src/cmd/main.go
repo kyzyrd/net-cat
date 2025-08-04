@@ -1,50 +1,52 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
-	"net"
+	"net-cat/room"
 	"time"
 )
 
-var (
-	clients = make(map[net.Conn]bool)
-	msgs    = make(chan string)
-)
+// var (
+// 	clients = make(map[net.Conn]bool)
+// 	msgs    = make(chan string)
+// )
 
-func handle(conn net.Conn) {
-	clients[conn] = true
-	scanner := bufio.NewScanner(conn)
-	for scanner.Scan() {
-		msgs <- scanner.Text()
-	}
-	delete(clients, conn)
-	conn.Close()
-}
+// func handle(conn net.Conn) {
+// 	clients[conn] = true
+// 	scanner := bufio.NewScanner(conn)
+// 	for scanner.Scan() {
+// 		msgs <- scanner.Text()
+// 	}
+// 	delete(clients, conn)
+// 	conn.Close()
+// }
 
-func broadcaster() {
-	for msg := range msgs {
-		for conn := range clients {
-			fmt.Fprintln(conn, msg)
-		}
-	}
-}
+// func broadcaster() {
+// 	for msg := range msgs {
+// 		for conn := range clients {
+// 			fmt.Fprintln(conn, msg)
+// 		}
+// 	}
+// }
 
 func main() {
-	ln, _ := net.Listen("tcp", ":1234")
-	room := make([]net.Conn, 0, 10)
-	go broadcaster()
-	for {
-		if len(room < 10) {
-			conn, _ := ln.Accept()
-			fmt.Fprintln(conn, "\033[38;2;;255;mВы подключились к чату\033[m")
-			// попросить имя
-			// прочитать введенное имя
+	// listener, _ := net.Listen("tcp", ":8989")
+	// go broadcaster()
+	// for {
+	// 	conn, _ := listener.Accept()
+	// 	fmt.Fprintln(conn, utils.WELCOME_STRING)
+	// 	// попросить имя
+	// 	// прочитать введенное имя
+	// 	go handle(conn)
+	// }
 
-			go handle(conn)
-		} else {
-			time.Sleep(10 * time.Millisecond)
-		}
+	for i := 0; i < 100000; i++ {
+
+		rgbHex := room.GetColor(uint(i))
+		r, g, b := (rgbHex>>16)&0xFF, (rgbHex>>8)&0xFF, rgbHex&0xFF
+		line := fmt.Sprintf("\033[1;38;2;%d;%d;%dm%s\033[m", r, g, b, "████████████")
+		fmt.Println(line)
+		time.Sleep(5 * time.Millisecond)
 	}
 }
 
