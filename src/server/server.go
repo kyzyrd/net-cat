@@ -6,6 +6,7 @@ import (
 	"math/rand"
 	"net"
 	"net-cat/utils"
+	"strings"
 	"time"
 )
 
@@ -102,9 +103,13 @@ func handler(id net.Conn, color int, welcome string) {
 
 	// chating
 	for scanner.Scan() {
+		text := strings.TrimSpace(scanner.Text())
+		if text == "" {
+			continue
+		}
 		chat <- Msg{
 			sender: usr,
-			text:   scanner.Text(),
+			text:   text,
 		}
 	}
 
