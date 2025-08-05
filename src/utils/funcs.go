@@ -4,14 +4,6 @@ import (
 	"fmt"
 )
 
-type _FileDestination_t struct {
-	Dir  string
-	Name string
-	Ext  string
-}
-
-// --------------------------------------------------------------------------------------|
-
 func PaintString(str string, rgbHex int) string {
 	r, g, b := (rgbHex>>16)&0xFF, (rgbHex>>8)&0xFF, rgbHex&0xFF
 	return fmt.Sprintf("\033[1;38;2;%d;%d;%dm%s\033[m", r, g, b, str)
