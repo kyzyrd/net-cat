@@ -6,6 +6,7 @@ import (
 	"math/rand"
 	"net"
 	"net-cat/utils"
+	"os"
 	"strings"
 	"time"
 )
@@ -27,52 +28,62 @@ type User struct {
 // ------------------------------------------------------------------------------VARIABLES
 
 var (
-	clients        = make(map[net.Conn]User)
-	chat           = make(chan Msg, 10)
-	history string = ""
+	clients               = make(map[net.Conn]User)
+	numConnections int    = 0
+	chat                  = make(chan Msg, 10)
+	history        string = ""
 )
 
 // -------------------------------------------------------------------------MAIN FUNCTIONS
 
-func RunServer(ip, port string, maxClients int, welcome string) error {
+func RunServer(ip, port string, maxClients int, historyPath, welcome string) error {
 	listener, err := net.Listen("tcp", ip+":"+port)
 	if err != nil {
 		return err
 	}
 	fmt.Printf("Listening on the port \033[1;38;2;255;;128m%s:%s\033[m\n", ip, port)
 
-	go broadcaster()
+	history, err = LoadHistory(historyPath)
+	if err != nil {
+		return err
+	}
+
+	go broadcaster(historyPath)
 	for {
 		conn, err := listener.Accept()
 		if err != nil {
 			return err
 		}
+		numConnections++
 
-		if len(clients) < maxClients {
+		if numConnections <= maxClients {
 			go handler(conn, rand.Int(), welcome)
 		} else {
-			fmt.Fprintln(conn, "Connection limit reached")
+			fmt.Fprintln(conn, "\033[38;2;255;0;0mConnection limit reached\033[m")
+			numConnections--
+			conn.Close()
 		}
 	}
 }
 
 // --------------------------------------------------------------------------------------|
 
-func broadcaster() {
-	var msg string
+func broadcaster(historyPath string) {
+	var newMsgStr string
 
 	for newMsg := range chat {
+		newMsgStr = getRecipientMsg(newMsg)
 		for to, recipient := range clients {
 			// отправляем сообщение всем кроме отправителя
 			if recipient != newMsg.sender {
-				msg = "\n" + getRecipientMsg(newMsg)
-				fmt.Fprint(to, msg)
+				fmt.Fprint(to, "\n"+newMsgStr)
 			}
 
 			restoreLine(to, recipient)
 		}
 
-		history += getRecipientMsg(newMsg)
+		history += newMsgStr
+		saveMsg(historyPath, newMsgStr)
 	}
 }
 
@@ -122,6 +133,7 @@ func handler(id net.Conn, color int, welcome string) {
 	}
 
 	delete(clients, id)
+	numConnections--
 	id.Close()
 }
 
@@ -162,4 +174,33 @@ func getNamestamp(usr User) string {
 	namestamp += utils.PaintString(": ", 0x505050)
 
 	return namestamp
+}
+
+// --------------------------------------------------------------------------------------|
+
+func LoadHistory(filePath string) (string, error) {
+	content, err := os.ReadFile(filePath)
+	if err != nil {
+		return "", err
+	}
+
+	return string(content), nil
+}
+
+// --------------------------------------------------------------------------------------|
+
+func saveMsg(historyPath, newMsgStr string) error {
+
+	file, err := os.OpenFile(historyPath, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	_, err = file.WriteString(newMsgStr)
+	if err != nil {
+		return err
+	}
+
+	return err
 }

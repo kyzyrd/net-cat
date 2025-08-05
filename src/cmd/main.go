@@ -24,7 +24,8 @@ const (
 ` + "\033[1;38;2;255;127;0m" + `_)      \` + "\033[m" + `.___.,` + "\033[1;38;2;255;127;0m" + `|     .'` + "\033[m" + `
 ` + "\033[1;38;2;255;127;0m" + `\____   )` + "\033[m" + `MMMMMP` + "\033[1;38;2;255;127;0m" + `|   .'` + "\033[m" + `
      ` + "\033[1;38;2;255;127;0m" + `` + "`" + `-'       ` + "`" + `--'` + "\033[m" + ``
-	MAX_CLIENTS = 10
+	MAX_CLIENTS  = 2
+	HISTORY_PATH = "../assets/logs.txt"
 )
 
 // -------------------------------------------------------------------------MAIN FUNCTIONS
@@ -38,7 +39,7 @@ func main() {
 	ip := ""
 	port := getPort()
 
-	if err := server.RunServer(ip, port, MAX_CLIENTS, WELCOME_STRING); err != nil {
+	if err := server.RunServer(ip, port, MAX_CLIENTS, HISTORY_PATH, WELCOME_STRING); err != nil {
 		fmt.Fprintln(os.Stderr, err.Error())
 		os.Exit(1)
 	}
