@@ -1,4 +1,0 @@
-[1;38;2;157;0;255mDamir[m[1;38;2;255;255;0m has joined our chat...[m
-[1;38;2;102;255;0mArtem[m[1;38;2;255;255;0m has joined our chat...[m
-[1;38;2;102;255;0mArtem[m[1;38;2;255;255;0m has left our chat...[m
-[1;38;2;157;0;255mDamir[m[1;38;2;255;255;0m has left our chat...[m

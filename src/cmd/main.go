@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net-cat/server"
 	"os"
+	"strconv"
 )
 
 const (
@@ -36,7 +37,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	ip := ""
+	ip := "10.25.0.103"
 	port := getPort()
 
 	if err := server.RunServer(ip, port, MAX_CLIENTS, HISTORY_PATH, WELCOME_STRING); err != nil {
@@ -50,6 +51,12 @@ func main() {
 func getPort() string {
 	if len(os.Args) < 2 {
 		return "8989"
+	}
+
+	num, err := strconv.Atoi(os.Args[1])
+	if err != nil || num < 1 {
+		fmt.Fprintf(os.Stderr, "error")
+		os.Exit(1)
 	}
 
 	return os.Args[1]
