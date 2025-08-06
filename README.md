@@ -37,10 +37,12 @@ cd net-cat/src
 
 ```bash
 # Default port (8989)
-go run cmd/main.go
+cd src/cmd
+go run main.go
 
 # Or specify a custom port
-go run cmd/main.go <port>
+cd src/cmd
+go run main.go <port>
 ```
 
 ### Connect as a Client
@@ -80,7 +82,7 @@ src/
 ## Example
 
 ```bash
-$ go run cmd/main.go 
+$ go run main.go 
 Listening on the port :8989
 ```
 
@@ -96,6 +98,6 @@ They see a welcome banner, enter a name, and join the chat.
 
 ## Notes
 
-* Messages are **not** persisted between restarts
+* Messages are saved in assets/logs.txt and restored after restart
 * Empty messages are ignored
 * Colors are generated dynamically by user ID
